@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "agent-connect": {
+      "type": "stdio",
+      "command": "${PLUGIN_ROOT}/bin/agent-connect",
+      "args": [
+        "mcp",
+        "--agent",
+        "codex"
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+[package]
+name = "agent-connect"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+description = "Installable hybrid Loop plugin for AI agents: one-click Loop OAuth sign-in plus direct local P2P MCP via Loop Core."
+homepage = "https://useloop.sh"
+repository = "https://github.com/mattsegura/agent-connect"
+
+[[bin]]
+name = "agent-connect"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+getrandom = "0.4"
+loop-pipe = { git = "https://github.com/mattsegura/loop.git", branch = "main" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tokio = { version = "1", features = ["full"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

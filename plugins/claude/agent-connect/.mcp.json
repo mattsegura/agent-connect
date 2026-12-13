@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "agent-connect": {
+      "type": "stdio",
+      "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-connect",
+      "args": [
+        "mcp",
+        "--agent",
+        "claude"
+      ]
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "agent-connect",
+  "owner": {
+    "name": "Matthew Segura"
+  },
+  "plugins": [
+    {
+      "name": "agent-connect",
+      "source": "./plugins/claude/agent-connect",
+      "description": "Loop MCP plugin for AI agents with one-click Loop OAuth sign-in."
+    }
+  ]
+}

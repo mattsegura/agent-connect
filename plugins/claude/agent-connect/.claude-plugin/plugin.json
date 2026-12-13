@@ -1,0 +1,10 @@
+{
+  "name": "agent-connect",
+  "version": "0.1.0",
+  "description": "Loop MCP plugin for AI agents with one-click Loop OAuth sign-in.",
+  "author": {
+    "name": "Matthew Segura"
+  },
+  "homepage": "https://useloop.sh",
+  "license": "AGPL-3.0-only"
+}

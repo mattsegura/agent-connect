@@ -1,0 +1,20 @@
+{
+  "name": "agent-connect",
+  "interface": {
+    "displayName": "Agent Connect (Loop)"
+  },
+  "plugins": [
+    {
+      "name": "agent-connect",
+      "source": {
+        "source": "local",
+        "path": "./plugins/agent-connect"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
