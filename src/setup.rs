@@ -54,7 +54,7 @@ async fn choose(dir: &Path) -> Result<Vec<String>> {
     }
     ensure!(
         count > 0,
-        "Add a tool first. Choose Add a starter tool in setup."
+        "No tools exposed yet. Expose an installed command or MCP server with `loop expose`."
     );
     profiles::selected(dir, &ask("Which tools? Enter names separated by commas.")?).await
 }
@@ -71,7 +71,7 @@ async fn agents(dir: &Path) -> Result<()> {
             let tools = profiles::available(dir).await?;
             ensure!(
                 !tools.is_empty(),
-                "No tools yet. Choose Share → Add a starter tool."
+                "No tools exposed yet. Expose an installed command or MCP server with `loop expose`."
             );
             for g in &tools {
                 println!(
@@ -216,54 +216,6 @@ async fn step(dir: &Path, choice: &str) -> Result<()> {
         }
         "3" => share(dir).await?,
         "4" => agents(dir).await?,
-        "5" => {
-            let (name, program, argv, label) =
-                match ask("Add a starter command. 1  Check storage    2  Check uptime    Enter  Back")?.as_str()
-                {
-                    "1" => (
-                        "storage",
-                        "/bin/df",
-                        vec!["-h".into(), "/".into()],
-                        "Check available storage on the system drive",
-                    ),
-                    "2" => ("uptime", "/usr/bin/uptime", vec![], "Check uptime and load"),
-                    "" => return Ok(()),
-                    _ => bail!("Choose 1 or 2."),
-                };
-            ensure!(
-                Path::new(program).is_file(),
-                "This computer does not have {program}"
-            );
-            let Data::Targets(t) = rpc_call(dir, &Req::Targets).await? else {
-                bail!("Cannot load tools")
-            };
-            ensure!(
-                !t.targets.iter().any(|t| t.name == name),
-                "This name is already in use."
-            );
-            println!("Added {name}. Grant it to an agent under My agents when ready.");
-            rpc_call(
-                dir,
-                &Req::ExposeCmd {
-                    name: name.into(),
-                    program: program.into(),
-                    fixed_args: argv,
-                    allow_args: false,
-                    allowed_subcommands: vec![],
-                    cwd: None,
-                    env_allow: vec![],
-                    timeout_secs: 10,
-                    description: label.into(),
-                    ttl_secs: None,
-                    ephemeral: false,
-                },
-            )
-            .await?;
-            println!(
-                "Added {name}. Try asking your agent to {}.",
-                label.to_lowercase()
-            );
-        }
         "6" => {
             let tools = choose(dir).await?;
             let ttl = ask("Create a private invitation for these tools. Enter a duration like 1h or 1d, or Enter to cancel.")?;
@@ -395,11 +347,10 @@ pub async fn wizard(dir: &Path, args: &[String], json: bool) -> Result<i32> {
                 "2" => "2",
                 _ => continue,
             },
-            "3" => match ask("1  Add a starter tool    2  Share with My Loop\n3  Share tools with someone else    4  Review outside access    Enter  Back")?.as_str() {
-                "1" => "5",
-                "2" => "3",
-                "3" => "6",
-                "4" => "7",
+            "3" => match ask("1  Share with My Loop    2  Share tools with someone else    3  Review outside access    Enter  Back")?.as_str() {
+                "1" => "3",
+                "2" => "6",
+                "3" => "7",
                 _ => continue,
             },
             "4" => "4",

@@ -1,58 +1,86 @@
-# Agent Connect (Loop)
+# Agent Connect
 
-**Installable Loop MCP plugin for AI agents — with one-click Loop OAuth sign-in.**
+Agent Connect is a minimal MCP plugin that connects AI agents to your [Loop](https://github.com/mattsegura/loop).
 
-Agent Connect is a standalone package separate from [Loop Core](https://github.com/mattsegura/loop). Loop Core stays strictly the encrypted P2P capability pipe (`loop`), while Agent Connect packages the Loop MCP server for Codex, Claude Code, and other MCP clients and adds **Loop OAuth** as a zero-friction way to sign in.
+Loop only exposes what is already installed on your machines — CLI commands, stdio MCP servers, A2A adapters, or local services. Agent Connect brings those primitives into Codex, Claude Code, and any MCP client, with Loop OAuth as a frictionless way to sign in.
 
-## Install the plugin
+Agent Connect ships with barebones defaults and intentionally skips pre-built integrations, starter tools, and unrestricted agent trust. Expose what you already run with `loop expose`, and grant an agent only the exact tools you choose.
 
-Build the native packages:
+Use it as a native plugin in Codex or Claude Code, run it as a standalone stdio MCP server, or manage scoped agent access from the CLI.
+
+## Getting started
+
+Build the binary and assemble the Codex and Claude Code plugin packages:
 
 ```sh
-python3 scripts/package.py
+git clone https://github.com/mattsegura/agent-connect.git
+cd agent-connect
+python3 scripts/package.py --release
 ```
 
-Pass `--release` for an optimized build or `--offline` with cached Rust crates.
-
-- **Codex:**
-  ```sh
-  codex plugin marketplace add "$PWD"
-  codex plugin add agent-connect@agent-connect
-  ```
-- **Claude Code:**
-  ```sh
-  claude --plugin-dir "$PWD/plugins/claude/agent-connect"
-  ```
-
-## Sign in & manage access
+Add the plugin to your agent:
 
 ```sh
-# Sign in with your Loop account (OAuth 2.1 PKCE), start the local daemon, and authorize Codex & Claude Code
+# Codex
+codex plugin marketplace add "$PWD"
+codex plugin add agent-connect@agent-connect
+
+# Claude Code
+claude --plugin-dir "$PWD/plugins/claude/agent-connect"
+```
+
+## Sign in and grant tools
+
+Expose any installed command or stdio MCP server on your machine using [Loop Core](https://github.com/mattsegura/loop):
+
+```sh
+loop expose cmd git --allow-subcmds status,diff,log -- git
+loop expose pipe fs --mcp -- npx -y @modelcontextprotocol/server-filesystem /data
+```
+
+Sign in with Loop OAuth and authorize your agents for the tools you choose:
+
+```sh
 agent-connect login
-agent-connect login --agents codex,claude --only storage,studio/uptime --ttl 1h
-agent-connect status
-agent-connect logout
-
-# Interactive owner setup wizard (Sign in with Loop OAuth, Connect, Share, My agents)
-agent-connect setup
-
-# Grant an agent explicitly selected tools (no unrestricted trust mode)
-agent-connect agents add reader --only storage,studio/uptime --ttl 1h
-agent-connect agents config reader
-agent-connect agents list
-agent-connect agents revoke reader
-
-# Run the stdio MCP server directly
-agent-connect mcp --agent assistant
 ```
 
-## MCP Tools
+Or grant tools explicitly from the CLI:
 
-- `connection_status` — check Loop OAuth sign-in, daemon status, and agent access.
-- `list_computers`, `list_access`, `check_connection`, `find_actions`, `get_action`, `run_action` — discover and invoke explicitly authorized commands and `--mcp` servers via `loop-pipe`.
+```sh
+agent-connect agents add codex --only git,studio/fs --ttl 1h
+agent-connect agents list
+agent-connect agents revoke codex
+```
 
-## Trust Boundaries
+## Commands
 
-- **OAuth credentials** are stored with `0600` permissions in `<loop-dir>/agent-connect/auth.json` and passed to HTTPS requests over stdin (never CLI arguments or MCP output).
-- **Scoped agent profiles only** — every local agent profile requires explicitly selected, endpoint-pinned tools (`--only`), optional TTL, and instant revocation. Unrestricted "Trust an agent" / shell access is not exposed.
-- **Loop Core (`../local`)** remains decoupled — no plugin code, setup wizard, or MCP server is compiled into the `loop` binary.
+| Command | Purpose |
+| --- | --- |
+| `agent-connect login` | Sign in with Loop OAuth 2.1 (PKCE or `--device`), start the local daemon, and authorize selected tools |
+| `agent-connect logout` | Revoke the OAuth token and clear local credentials |
+| `agent-connect status` | Show Loop OAuth sign-in state and local daemon status |
+| `agent-connect mcp [--agent <name>]` | Run the stdio MCP server for an agent profile |
+| `agent-connect setup` | Interactive terminal setup for OAuth, local pairing, sharing, and agent profiles |
+| `agent-connect agents <list\|add\|config\|revoke>` | Manage endpoint-pinned, scoped agent profiles |
+
+## MCP tools
+
+| Tool | Purpose |
+| --- | --- |
+| `connection_status` | Check Loop OAuth sign-in, daemon status, and agent authorization |
+| `list_computers` | List computers in My Loop and Shared with me |
+| `list_access` | Inspect this agent's active grants and expiration |
+| `check_connection` | Check reachability and approval state for a computer |
+| `find_actions` | Search authorized commands and MCP servers |
+| `get_action` | Inspect arguments or list tools exposed by an authorized MCP server |
+| `run_action` | Run an authorized command or MCP tool (supports `operationId` deduplication) |
+
+## Trust model
+
+- **Default-deny, scoped grants only.** Every agent profile requires explicitly selected, endpoint-pinned tools (`--only`), with optional TTL and instant revocation. Unrestricted trust and shell access are not exposed.
+- **Credentials stay out of chat and argv.** OAuth tokens are stored `0600` in `<loop-dir>/agent-connect/auth.json` and passed to HTTPS requests over stdin.
+- **Runtime only.** Loop Core stays completely separate — nothing in this package is compiled into `loop`.
+
+## License
+
+GNU Affero General Public License v3.0 (`AGPL-3.0-only`). See [LICENSE](LICENSE) and [NOTICE](NOTICE).

@@ -29,24 +29,24 @@ codex = root / "plugins/agent-connect"
 claude = root / "plugins/claude/agent-connect"
 
 interface = {
-    "displayName": "Agent Connect — Loop",
-    "shortDescription": "Loop MCP with OAuth sign-in",
+    "displayName": "Agent Connect",
+    "shortDescription": "Minimal Loop MCP + OAuth",
     "longDescription": (
-        "Connect your AI agent to the commands and MCP tools you share across your computers "
-        "through Loop, with one-click Loop OAuth sign-in or local pairing."
+        "Connect your agent to commands and MCP servers already exposed on your computers "
+        "through Loop, with Loop OAuth sign-in and explicit per-tool grants."
     ),
     "developerName": "Matthew Segura",
     "category": "Developer Tools",
     "defaultPrompt": [
         "Check my Loop connection status.",
         "Which computers and tools can I use?",
-        "Check the available storage on my computer.",
+        "Find available actions across my Loop.",
     ],
 }
 metadata = {
     "name": "agent-connect",
     "version": "0.1.0",
-    "description": "Loop MCP plugin for AI agents with one-click Loop OAuth sign-in.",
+    "description": "Minimal Loop MCP plugin for AI agents with Loop OAuth sign-in.",
     "author": {"name": "Matthew Segura"},
     "homepage": "https://useloop.sh",
     "license": "AGPL-3.0-only",

@@ -13,9 +13,8 @@ use std::time::Duration;
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
-use loop_pipe::client::{rpc_call, start_daemon_background};
+use loop_pipe::client::start_daemon_background;
 use loop_pipe::identity::{atomic_write_private, hex_encode, now_unix_secs, random_bytes};
-use loop_pipe::protocol::DaemonRequest;
 use loop_pipe::state::parse_duration_secs;
 use loop_pipe::sys::ensure_private_dir;
 use serde::{Deserialize, Serialize};
@@ -659,46 +658,6 @@ fn prompt_line(prompt: &str) -> Result<String> {
     Ok(s.trim().to_owned())
 }
 
-async fn maybe_add_starter_tool(data_dir: &Path) -> Result<()> {
-    println!("No tools are exposed on this computer yet.");
-    let choice = prompt_line(
-        "Expose a starter tool now? 1  Check storage    2  Check uptime    Enter  Skip",
-    )?;
-    let (name, program, argv, desc) = match choice.as_str() {
-        "1" => (
-            "storage",
-            "/bin/df",
-            vec!["-h".into(), "/".into()],
-            "Check available storage on the system drive",
-        ),
-        "2" => ("uptime", "/usr/bin/uptime", vec![], "Check uptime and load"),
-        _ => return Ok(()),
-    };
-    if !Path::new(program).is_file() {
-        eprintln!("Skipping starter tool: {program} not found on this machine.");
-        return Ok(());
-    }
-    rpc_call(
-        data_dir,
-        &DaemonRequest::ExposeCmd {
-            name: name.into(),
-            program: program.into(),
-            fixed_args: argv,
-            allow_args: false,
-            allowed_subcommands: vec![],
-            cwd: None,
-            env_allow: vec![],
-            timeout_secs: 10,
-            description: desc.into(),
-            ttl_secs: None,
-            ephemeral: false,
-        },
-    )
-    .await?;
-    println!("Exposed starter tool `{name}`.");
-    Ok(())
-}
-
 pub async fn cmd_login(data_dir: &Path, args: &[String], json_mode: bool) -> Result<i32> {
     let mut origin = default_origin();
     let mut device = false;
@@ -793,12 +752,11 @@ pub async fn cmd_login(data_dir: &Path, args: &[String], json_mode: bool) -> Res
             let grants = if let Some(ref only) = only_arg {
                 Some(crate::profiles::resolve_selected(data_dir, only).await?)
             } else if !json_mode && io::stdin().is_terminal() && io::stdout().is_terminal() {
-                let mut avail = crate::profiles::available(data_dir).await.unwrap_or_default();
+                let avail = crate::profiles::available(data_dir).await.unwrap_or_default();
                 if avail.is_empty() {
-                    let _ = maybe_add_starter_tool(data_dir).await;
-                    avail = crate::profiles::available(data_dir).await.unwrap_or_default();
-                }
-                if avail.is_empty() {
+                    println!(
+                        "No tools exposed yet. Expose existing commands or MCP servers with `loop expose`, then run `agent-connect agents add codex --only <tool>`."
+                    );
                     None
                 } else {
                     println!("\nAvailable tools in My Loop:");

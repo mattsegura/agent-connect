@@ -7,7 +7,7 @@
     {
       "name": "agent-connect",
       "source": "./plugins/claude/agent-connect",
-      "description": "Loop MCP plugin for AI agents with one-click Loop OAuth sign-in."
+      "description": "Minimal Loop MCP plugin for AI agents with Loop OAuth sign-in."
     }
   ]
 }

@@ -3,7 +3,7 @@ name = "agent-connect"
 version = "0.1.0"
 edition = "2021"
 license = "AGPL-3.0-only"
-description = "Installable hybrid Loop plugin for AI agents: one-click Loop OAuth sign-in plus direct local P2P MCP via Loop Core."
+description = "Minimal Loop MCP plugin for AI agents with Loop OAuth sign-in."
 homepage = "https://useloop.sh"
 repository = "https://github.com/mattsegura/agent-connect"
 
